@@ -555,6 +555,7 @@
     <div class="todo-panel-header" onclick="toggleTodoPanel()" style="cursor:pointer">
       <span class="todo-panel-title">To-Do 체크리스트</span>
       <div style="display:flex;align-items:center;gap:12px">
+        <span id="sync-status" style="font-size:10px;font-family:'DM Mono',monospace;transition:color 0.2s"></span>
         <span class="todo-count" id="todo-count">0 / 0</span>
         <span id="todo-chevron" style="font-size:12px;color:var(--muted);transition:transform 0.2s;display:inline-block">▲</span>
       </div>
@@ -712,10 +713,99 @@ document.getElementById('prog-days').textContent = `${elapsed}일 경과 / 총 $
 
 // ── DONE / TODO STATE ── (must be declared before calendar build)
 const STORAGE_KEY = 'nomusa_done_v1';
+const GIST_TOKEN = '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';
+const GIST_FILENAME = 'zaraseok_sync.json';
+let gistId = localStorage.getItem('zaraseok_gist_id') || null;
 let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
 let currentModalKey = null;
 let currentTab = 'upcoming';
 const cellMap = {};
+let syncStatus = 'idle'; // idle | syncing | ok | error
+
+// ── GIST SYNC ──
+function setSyncStatus(s) {
+  syncStatus = s;
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  const map = { idle: '', syncing: '⟳ 동기화 중…', ok: '✓ 동기화됨', error: '⚠ 동기화 실패' };
+  const col = { idle: '', syncing: 'var(--muted)', ok: '#4a8a28', error: '#c03030' };
+  el.textContent = map[s] || '';
+  el.style.color = col[s] || '';
+}
+
+async function gistFetch(method, body) {
+  const url = gistId
+    ? `https://api.github.com/gists/${gistId}`
+    : 'https://api.github.com/gists';
+  const res = await fetch(url, {
+    method,
+    headers: {
+      'Authorization': `token ${GIST_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  return res.json();
+}
+
+async function loadFromGist() {
+  setSyncStatus('syncing');
+  try {
+    if (!gistId) {
+      // 기존 gist 검색
+      const list = await fetch('https://api.github.com/gists', {
+        headers: { 'Authorization': `token ${GIST_TOKEN}` }
+      }).then(r => r.json());
+      const found = list.find(g => g.files && g.files[GIST_FILENAME]);
+      if (found) {
+        gistId = found.id;
+        localStorage.setItem('zaraseok_gist_id', gistId);
+      }
+    }
+    if (gistId) {
+      const data = await gistFetch('GET');
+      const content = data.files[GIST_FILENAME]?.content;
+      if (content) {
+        const arr = JSON.parse(content);
+        doneSet = new Set(arr);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        // 캘린더 셀 업데이트
+        Object.keys(cellMap).forEach(k => refreshCalendarCell(k));
+        renderTodo();
+        updateDoneCount();
+      }
+    }
+    setSyncStatus('ok');
+  } catch(e) {
+    console.warn('Gist load failed:', e);
+    setSyncStatus('error');
+  }
+}
+
+async function saveToGist() {
+  setSyncStatus('syncing');
+  try {
+    const content = JSON.stringify([...doneSet]);
+    const body = {
+      description: 'zaraseok 공인노무사 플랜 동기화',
+      public: false,
+      files: { [GIST_FILENAME]: { content } }
+    };
+    if (gistId) {
+      await gistFetch('PATCH', body);
+    } else {
+      const res = await gistFetch('POST', body);
+      gistId = res.id;
+      localStorage.setItem('zaraseok_gist_id', gistId);
+    }
+    localStorage.setItem(STORAGE_KEY, content);
+    setSyncStatus('ok');
+  } catch(e) {
+    console.warn('Gist save failed:', e);
+    setSyncStatus('error');
+  }
+}
 
 // Calendar
 const cal = document.getElementById('calendar');
@@ -800,7 +890,10 @@ function openModal(d, data) {
 }
 
 // ── DONE / TODO FUNCTIONS ──
-function saveDone() { localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet])); }
+function saveDone() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+  saveToGist();
+}
 
 function toggleDone(key) {
   if (doneSet.has(key)) doneSet.delete(key);
@@ -904,6 +997,8 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); }
 // init todo
 updateDoneCount();
 renderTodo();
+// 시작 시 Gist에서 최신 상태 불러오기
+loadFromGist();
 
 // ── PWA: inline Service Worker ──
 if ('serviceWorker' in navigator) {
