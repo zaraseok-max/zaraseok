@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>zaraseok</title>
+
+<!-- PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="zaraseok">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f5f4f0">
+
+<!-- PWA Icons (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23f5f4f0'/%3E%3Crect x='30' y='44' width='120' height='14' rx='7' fill='%239a6f2e'/%3E%3Crect x='30' y='68' width='88' height='10' rx='5' fill='%23c4a86a' opacity='.7'/%3E%3Crect x='30' y='92' width='120' height='8' rx='4' fill='%23ddd'/%3E%3Crect x='30' y='106' width='120' height='8' rx='4' fill='%23ddd'/%3E%3Crect x='30' y='120' width='80' height='8' rx='4' fill='%23ddd'/%3E%3Ccircle cx='138' cy='130' r='24' fill='%239a6f2e'/%3E%3Ctext x='138' y='137' text-anchor='middle' font-size='22' fill='white' font-family='sans-serif'%3E✓%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5f4f0'/%3E%3Crect x='6' y='8' width='20' height='3' rx='1.5' fill='%239a6f2e'/%3E%3Crect x='6' y='13' width='14' height='2' rx='1' fill='%23c4a86a'/%3E%3Crect x='6' y='17' width='20' height='2' rx='1' fill='%23ccc'/%3E%3Crect x='6' y='21' width='20' height='2' rx='1' fill='%23ccc'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #eeecea;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.15);
+    --text: #1a1a1a;
+    --muted: #888680;
+    --accent: #9a6f2e;
+
+    --c-노동법1-bg: #eeedfe; --c-노동법1-border: #6b5fa8; --c-노동법1-text: #3c3489;
+    --c-노동법2-bg: #e1f5ee; --c-노동법2-border: #2d8a66; --c-노동법2-text: #085041;
+    --c-민법-bg: #faece7; --c-민법-border: #a0502a; --c-민법-text: #712b13;
+    --c-사회보험법-bg: #e6f1fb; --c-사회보험법-border: #2a72b8; --c-사회보험법-text: #0c447c;
+    --c-경영학-bg: #faeeda; --c-경영학-border: #b08030; --c-경영학-text: #633806;
+    --c-기출-bg: #eaf3de; --c-기출-border: #4a8a28; --c-기출-text: #27500a;
+    --c-시험-bg: #fcebeb; --c-시험-border: #c03030; --c-시험-text: #791f1f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+    /* iOS safe area */
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -80px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(154,111,46,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner { max-width: 1100px; margin: 0 auto; }
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .stat-pill .label { color: var(--muted); }
+  .stat-pill .val { color: var(--accent); font-weight: 500; font-family: 'DM Mono', monospace; }
+
+  /* ── LEGEND ── */
+  .legend-bar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: default;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .leg:hover { opacity: 0.8; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  /* ── PHASE SECTION ── */
+  .phase-block { margin-bottom: 40px; }
+  .phase-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .phase-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── WEEK GRID ── */
+  .week-labels {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+  .week-label {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    padding: 3px 0;
+    font-family: 'DM Mono', monospace;
+  }
+  .week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 3px; }
+
+  .day {
+    border-radius: 8px;
+    padding: 8px 9px;
+    min-height: 72px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .day:hover { transform: translateY(-2px); border-color: var(--border2); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .day.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+  .day.exam { border-color: #c03030 !important; box-shadow: 0 0 12px rgba(192,48,48,0.3); }
+  .day.today::after {
+    content: '';
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #c03030;
+  }
+
+  .day-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .day-tag {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-bottom: 4px;
+    display: inline-block;
+    letter-spacing: 0.03em;
+  }
+  .day-text {
+    font-size: 9px;
+    color: rgba(0,0,0,0.38);
+    line-height: 1.4;
+  }
+
+  /* ── MODAL ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    padding: 20px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+    animation: pop 0.18s ease;
+  }
+  @keyframes pop {
+    from { transform: scale(0.94); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    transition: background 0.12s;
+  }
+  .modal-close:hover { background: var(--border2); }
+  .modal-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .modal-subj {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  .modal-row {
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .modal-row-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .modal-row-val {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-section {
+    margin-bottom: 32px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .progress-title { font-size: 12px; font-weight: 500; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+  .progress-pct { font-size: 24px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .progress-track {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #8a6a30, var(--accent));
+    transition: width 0.6s ease;
+  }
+  .progress-days {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── DONE OVERLAY on calendar cell ── */
+  .day.done {
+    opacity: 0.45;
+  }
+  .day.done::before {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: rgba(0,0,0,0.18);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* ── TODO PANEL (right sidebar / bottom panel) ── */
+  .todo-panel {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 32px;
+  }
+  .todo-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .todo-panel-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .todo-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .todo-list { display: flex; flex-direction: column; gap: 6px; }
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .todo-item:hover { border-color: var(--border2); }
+  .todo-item.checked {
+    opacity: 0.45;
+    background: var(--bg);
+  }
+  .todo-item.checked .todo-item-text { text-decoration: line-through; color: var(--muted); }
+  .todo-checkbox {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: background 0.15s, border-color 0.15s;
+    color: transparent;
+  }
+  .todo-item.checked .todo-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1408;
+  }
+  .todo-item-body { flex: 1; min-width: 0; }
+  .todo-item-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .todo-item-text {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .todo-item-subj {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
+    display: inline-block;
+  }
+  .todo-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .todo-tab {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.15s;
+  }
+  .todo-tab.active {
+    background: var(--surface2);
+    border-color: var(--border2);
+    color: var(--text);
+  }
+  .todo-empty {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── MODAL: done button ── */
+  .modal-done-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .modal-done-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-done-btn.is-done { background: rgba(201,169,110,0.12); border-color: var(--accent); color: var(--accent); }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    header, .legend-bar, .main { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 20px; }
+    .day { min-height: 58px; padding: 6px 5px; }
+    .day-tag { font-size: 8px; }
+    .day-text { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-label">Study Planner · 2026</div>
+    <h1>공인노무사 1차 시험 플랜</h1>
+    <div class="header-sub">제35회 공인노무사 1차 · 2026년 5월 23일(토)</div>
+    <div class="header-stats">
+      <div class="stat-pill"><span class="label">시험까지</span><span class="val" id="d-day">—</span></div>
+      <div class="stat-pill"><span class="label">총 회독</span><span class="val">4회독</span></div>
+      <div class="stat-pill"><span class="label">일일 공부</span><span class="val">4~6시간</span></div>
+      <div class="stat-pill"><span class="label">취약과목</span><span class="val">사보법 · 경영 · 민법</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="legend-bar">
+  <div class="leg" style="background:var(--c-노동법1-bg);border-color:var(--c-노동법1-border)">
+    <div class="leg-dot" style="background:var(--c-노동법1-border)"></div>
+    <span style="color:var(--c-노동법1-text)">노동법1</span>
+  </div>
+  <div class="leg" style="background:var(--c-노동법2-bg);border-color:var(--c-노동법2-border)">
+    <div class="leg-dot" style="background:var(--c-노동법2-border)"></div>
+    <span style="color:var(--c-노동법2-text)">노동법2</span>
+  </div>
+  <div class="leg" style="background:var(--c-민법-bg);border-color:var(--c-민법-border)">
+    <div class="leg-dot" style="background:var(--c-민법-border)"></div>
+    <span style="color:var(--c-민법-text)">민법</span>
+  </div>
+  <div class="leg" style="background:var(--c-사회보험법-bg);border-color:var(--c-사회보험법-border)">
+    <div class="leg-dot" style="background:var(--c-사회보험법-border)"></div>
+    <span style="color:var(--c-사회보험법-text)">사회보험법</span>
+  </div>
+  <div class="leg" style="background:var(--c-경영학-bg);border-color:var(--c-경영학-border)">
+    <div class="leg-dot" style="background:var(--c-경영학-border)"></div>
+    <span style="color:var(--c-경영학-text)">경영학</span>
+  </div>
+  <div class="leg" style="background:var(--c-기출-bg);border-color:var(--c-기출-border)">
+    <div class="leg-dot" style="background:var(--c-기출-border)"></div>
+    <span style="color:var(--c-기출-text)">기출/모의</span>
+  </div>
+  <div class="leg" style="background:var(--c-시험-bg);border-color:var(--c-시험-border)">
+    <div class="leg-dot" style="background:var(--c-시험-border)"></div>
+    <span style="color:var(--c-시험-text)">시험일</span>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">시험 준비 진행률</span>
+      <span class="progress-pct" id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="progress-days" id="prog-days"></div>
+  </div>
+
+  <!-- TODO PANEL -->
+  <div class="todo-panel">
+    <div class="todo-panel-header" onclick="toggleTodoPanel()" style="cursor:pointer">
+      <span class="todo-panel-title">To-Do 체크리스트</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="todo-count" id="todo-count">0 / 0</span>
+        <span id="todo-chevron" style="font-size:12px;color:var(--muted);transition:transform 0.2s;display:inline-block">▲</span>
+      </div>
+    </div>
+    <div id="todo-collapsible">
+      <div class="todo-tabs" id="todo-tabs">
+        <button class="todo-tab active" data-tab="upcoming" onclick="switchTab('upcoming')">예정</button>
+        <button class="todo-tab" data-tab="done" onclick="switchTab('done')">완료</button>
+        <button class="todo-tab" data-tab="all" onclick="switchTab('all')">전체</button>
+      </div>
+      <div class="todo-list" id="todo-list"></div>
+    </div>
+  </div>
+
+  <div id="calendar"></div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-date" id="m-date"></div>
+    <div class="modal-subj" id="m-subj"></div>
+    <div class="modal-row">
+      <div class="modal-row-label">오늘 할 일</div>
+      <div class="modal-row-val" id="m-todo"></div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-row-label">공부 방법</div>
+      <div class="modal-row-val" id="m-method"></div>
+    </div>
+    <button class="modal-done-btn" id="m-done-btn" onclick="toggleDoneFromModal()">
+      <span id="m-done-icon">○</span>
+      <span id="m-done-label">완료로 표시</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const COLORS = {
+  '노동법1':   { bg: 'var(--c-노동법1-bg)',   border: 'var(--c-노동법1-border)',   text: 'var(--c-노동법1-text)' },
+  '노동법2':   { bg: 'var(--c-노동법2-bg)',   border: 'var(--c-노동법2-border)',   text: 'var(--c-노동법2-text)' },
+  '민법':      { bg: 'var(--c-민법-bg)',      border: 'var(--c-민법-border)',      text: 'var(--c-민법-text)' },
+  '사회보험법': { bg: 'var(--c-사회보험법-bg)', border: 'var(--c-사회보험법-border)', text: 'var(--c-사회보험법-text)' },
+  '경영학':    { bg: 'var(--c-경영학-bg)',    border: 'var(--c-경영학-border)',    text: 'var(--c-경영학-text)' },
+  '기출/모의': { bg: 'var(--c-기출-bg)',      border: 'var(--c-기출-border)',      text: 'var(--c-기출-text)' },
+  '시험일':    { bg: 'var(--c-시험-bg)',      border: 'var(--c-시험-border)',      text: 'var(--c-시험-text)' },
+};
+
+const schedule = {};
+function s(y,m,d,subj,todo,method){ schedule[`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`]={subj,todo,method}; }
+
+// 1회차
+s(2026,3,20,'노동법1','근로기준법 전체 (1~15장)','처음부터 끝까지 정독. B급+불의타 표시. 헷갈리는 조문 형광펜.');
+s(2026,3,21,'노동법1','근로기준법 부속법령 5개 (파견법·기간제법 등)','조문 구조 파악 중심. 각 법 목적·핵심 요건 정리.');
+s(2026,3,22,'노동법1','부속법령 나머지 5개 (산안법·직안법·남녀고용법·최저임금법·퇴직급여법)','각 법별 핵심 조문 1회독. 비교 포인트 메모.');
+s(2026,3,23,'노동법2','노조법 전체 (1~17장)','노조 설립~단체협약~쟁의행위 흐름 파악 중심.');
+s(2026,3,24,'노동법2','노조법 부속법령 (근참법·노동위원회법·공무원노조법·교원노조법)','각 법 적용 범위·절차 중심으로 정독.');
+s(2026,3,25,'민법','민법총칙 전체','권리능력·법률행위·의사표시·대리·시효 등 체계 잡기.');
+s(2026,3,26,'민법','채권총칙','채권 발생·이행·소멸 전체 흐름. 손해배상 기준 포함.');
+s(2026,3,27,'민법','채권각론 (계약 전반)','전형계약 종류·요건·효과 중심. 비교 정리.');
+s(2026,3,28,'사회보험법','고용보험법 + 산재보험법','수급 요건·급여 종류·신청 절차 중심.');
+s(2026,3,29,'사회보험법','국민연금법 + 국민건강보험법 + 징수법','보험료 산정·납부·적용 제외 기준 비교 정리.');
+s(2026,3,30,'사회보험법','사회보장기본법','기본 원칙·정의 조항 중심. 경량 과목이므로 빠르게.');
+s(2026,3,31,'경영학','경영학 전반 (경영전략·조직론·인사관리)','이론가·모델 키워드 위주. 노무사 출제 빈도 높은 파트 집중.');
+s(2026,4,1,'경영학','경영학 후반 (마케팅·생산관리·재무 기초)','암기 포인트 리스트 만들기. C급 이하는 1회만.');
+s(2026,4,2,'노동법1','1회차 전체 복습 + 표시 재확인','헷갈린 부분 다시 읽기. 2회차 백지복습 대상 목록 작성.');
+
+// 2회차
+s(2026,4,3,'노동법1','근로기준법 백지복습','목차→백지→대조. 판례 직접 쓰기.');
+s(2026,4,4,'노동법1','노동법1 부속법령 백지복습','각 법 핵심 요건·비교표 손으로 재현.');
+s(2026,4,5,'노동법2','노조법 백지복습','단체협약·쟁의행위 판례 직접 쓰기.');
+s(2026,4,6,'노동법2','노조법 부속법령 백지복습','적용 범위 비교표 손으로 그리기.');
+s(2026,4,7,'민법','민법총칙 백지복습','법률행위·대리·시효 흐름도 백지에 재현.');
+s(2026,4,8,'민법','채권총칙+각론 백지복습 (취약 집중)','손해배상 요건 표, 전형계약 비교표 직접 쓰기.');
+s(2026,4,9,'사회보험법','4대보험 비교표 백지복습 (취약 집중)','보험료율·수급요건·급여 종류 4개 비교표 손으로 그리기.');
+s(2026,4,10,'사회보험법','징수법+사회보장기본법 백지복습','납부 기한·가산금·사회보장 원칙 직접 쓰기.');
+s(2026,4,11,'경영학','경영학 이론·모델 백지복습 (취약 집중)','이론가→모델명→핵심 키워드 3개 구조로 백지에 정리.');
+s(2026,4,12,'경영학','경영학 후반 백지복습','마케팅·생산·재무 핵심 공식·모델 재현.');
+s(2026,4,13,'기출/모의','2회차 오답 정리 + 막힌 주제 재확인','백지복습 실패 주제 처음부터 꼼꼼히 재독.');
+s(2026,4,14,'기출/모의','기출 1회 풀기 (시간 재고 실전처럼)','오답 목록 작성. 3회차 집중 공략 리스트 업데이트.');
+
+// 3회차
+s(2026,4,15,'노동법1','근로기준법 3회차 백지복습','통과 주제는 키워드만, 미통과 주제는 전체 재작성.');
+s(2026,4,16,'노동법1','노동법1 부속법령 3회차','비교표·판례 재현 속도 올리기.');
+s(2026,4,17,'노동법2','노조법 3회차 백지복습','판례 논리 흐름까지 쓰기 (결론만 X).');
+s(2026,4,18,'노동법2','노조법 부속법령 3회차','적용 범위 구별 포인트 집중.');
+s(2026,4,19,'민법','민법총칙 3회차 (취약 집중)','사례형 판례 논리 흐름 직접 쓰기.');
+s(2026,4,20,'민법','채권총칙+각론 3회차 (취약 집중)','판례 결론+이유 함께 재현. 비교 포인트 표 업데이트.');
+s(2026,4,21,'사회보험법','4대보험 3회차 (취약 집중)','4개 법 통합 비교표 처음부터 끝까지 재현.');
+s(2026,4,22,'사회보험법','징수법+사회보장기본법 3회차','숫자·기한 위주 키워드 반복.');
+s(2026,4,23,'경영학','경영학 3회차 전반 (취약 집중)','이론카드 1줄 요약 형태로 재현.');
+s(2026,4,24,'경영학','경영학 3회차 후반','암기 누락 포인트 집중 반복.');
+s(2026,4,25,'기출/모의','기출 1회 실전 풀기','오답 즉시 분석. 틀린 유형 패턴 파악.');
+s(2026,4,26,'노동법1','노동법1 취약 주제 재강화','3회차 미통과 주제 집중 반복.');
+s(2026,4,27,'노동법2','노동법2 취약 주제 재강화','미통과 주제 전체 재작성.');
+s(2026,4,28,'민법','민법 취약 주제 재강화 (취약)','판례 흐름 반복. 조문+판례 연결 훈련.');
+s(2026,4,29,'사회보험법','사회보험법 취약 주제 재강화 (취약)','숫자 비교표 최종 정리본 완성.');
+s(2026,4,30,'경영학','경영학 취약 주제 재강화 (취약)','암기카드 최종본 완성.');
+s(2026,5,1,'기출/모의','전 과목 기출 오답 총정리','빈출 오답 유형 정리 리스트 작성.');
+s(2026,5,2,'기출/모의','모의고사 1회 (전 과목 실전)','시간 배분 훈련. 과목별 취약 파트 재확인.');
+
+// 4회차
+s(2026,5,3,'노동법1','노동법1 묵독 백지복습','눈으로 목차→머릿속 키워드 되뇌기. 막히면 책 확인.');
+s(2026,5,4,'노동법2','노동법2 묵독 백지복습','판례 논리 머릿속으로 흘리기.');
+s(2026,5,5,'민법','민법 묵독 백지복습 (취약)','조문→판례 연결 머릿속 재현.');
+s(2026,5,6,'사회보험법','사회보험법 묵독 (취약)','숫자·기한 최종 암기 확인.');
+s(2026,5,7,'경영학','경영학 묵독 (취약)','이론카드 머릿속 재현.');
+s(2026,5,8,'기출/모의','기출 실전 (전 과목)','오답 즉시 확인. 막히는 조문 책으로 재확인.');
+s(2026,5,9,'노동법1','노동법1 2차 묵독','속도 올리기. 1일 1과목 처리.');
+s(2026,5,10,'노동법2','노동법2 2차 묵독','판례 핵심 키워드 재점검.');
+s(2026,5,11,'민법','민법 2차 묵독 (취약)','채권각론 전형계약 비교 최종 확인.');
+s(2026,5,12,'사회보험법','사회보험법 2차 묵독 (취약)','징수법 기한·가산금 최종 확인.');
+s(2026,5,13,'경영학','경영학 2차 묵독 (취약)','마지막 취약 파트 집중.');
+s(2026,5,14,'기출/모의','기출 실전 (취약 과목 위주)','오답 리스트 최종 업데이트.');
+s(2026,5,15,'노동법1','전 과목 막히는 포인트 최종 정리','시험장 전 마지막 체크리스트 작성.');
+s(2026,5,16,'노동법2','전 과목 최종 묵독','체크리스트 기반으로 빠르게 전체 훑기.');
+s(2026,5,17,'기출/모의','모의고사 1회 최종 실전','시간 배분 최종 확인. 오답만 체크.');
+
+// 파이널
+s(2026,5,18,'기출/모의','파이널 D-5: 오답 리스트 복습','그동안 틀렸던 문제 유형 집중 재확인.');
+s(2026,5,19,'노동법1','파이널 D-4: 노동법1+2 최종 묵독','판례 키워드 최종 점검.');
+s(2026,5,20,'민법','파이널 D-3: 민법+사회보험법 최종 묵독 (취약)','숫자·기한 최종 암기.');
+s(2026,5,21,'경영학','파이널 D-2: 경영학 최종 묵독 (취약)','이론카드 최종 재현.');
+s(2026,5,22,'기출/모의','파이널 D-1: 체크리스트만 가볍게','새 내용 없이 컨디션 관리. 일찍 취침.');
+s(2026,5,23,'시험일','🎯 제35회 공인노무사 1차 시험','오전 일찍 도착. 수험표·신분증·계산기 확인.');
+
+const phases = [
+  { label: '1회차 — 꼼꼼 정독', badge: '3/20 ~ 4/2 · 14일', start: [2026,3,20], end: [2026,4,2] },
+  { label: '2회차 — 백지복습 시작', badge: '4/3 ~ 4/14 · 12일', start: [2026,4,3], end: [2026,4,14] },
+  { label: '3회차 — 백지복습 심화 · 취약 강화', badge: '4/15 ~ 5/2 · 18일', start: [2026,4,15], end: [2026,5,2] },
+  { label: '4회차 — 묵독 복습', badge: '5/3 ~ 5/17 · 15일', start: [2026,5,3], end: [2026,5,17] },
+  { label: '파이널 + 시험일', badge: '5/18 ~ 5/23', start: [2026,5,18], end: [2026,5,23] },
+];
+
+const DAYS = ['월','화','수','목','금','토','일'];
+const today = new Date(2026,2,20);
+const examDate = new Date(2026,4,23);
+const startDate = new Date(2026,2,20);
+const totalDays = Math.round((examDate - startDate) / 86400000);
+
+function getKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function parseDate(arr){ return new Date(arr[0], arr[1]-1, arr[2]); }
+
+// D-day
+const diff = Math.ceil((examDate - today) / 86400000);
+document.getElementById('d-day').textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? 'D-Day' : '완료');
+
+// Progress
+const elapsed = Math.round((today - startDate) / 86400000);
+const pct = Math.min(100, Math.max(0, Math.round(elapsed / totalDays * 100)));
+document.getElementById('prog-pct').textContent = pct + '%';
+document.getElementById('prog-fill').style.width = pct + '%';
+document.getElementById('prog-days').textContent = `${elapsed}일 경과 / 총 ${totalDays}일 · 남은 기간 ${Math.max(0, totalDays - elapsed)}일`;
+
+// ── DONE / TODO STATE ── (must be declared before calendar build)
+const STORAGE_KEY = 'nomusa_done_v1';
+let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let currentModalKey = null;
+let currentTab = 'upcoming';
+const cellMap = {};
+
+// Calendar
+const cal = document.getElementById('calendar');
+
+phases.forEach(phase => {
+  const block = document.createElement('div');
+  block.className = 'phase-block';
+
+  const title = document.createElement('div');
+  title.className = 'phase-title';
+  title.innerHTML = `${phase.label} <span class="phase-badge">${phase.badge}</span>`;
+  block.appendChild(title);
+
+  const wLabels = document.createElement('div');
+  wLabels.className = 'week-labels';
+  DAYS.forEach(d => { const el = document.createElement('div'); el.className = 'week-label'; el.textContent = d; wLabels.appendChild(el); });
+  block.appendChild(wLabels);
+
+  const pStart = parseDate(phase.start);
+  const pEnd = parseDate(phase.end);
+
+  let dow = pStart.getDay();
+  let offset = dow === 0 ? 6 : dow - 1;
+
+  let row = null; let col = offset;
+
+  if (offset > 0) {
+    row = document.createElement('div'); row.className = 'week-row'; block.appendChild(row);
+    for (let i = 0; i < offset; i++) { const e = document.createElement('div'); e.className = 'day empty'; row.appendChild(e); }
+  }
+
+  let cur = new Date(pStart);
+  while (cur <= pEnd) {
+    if (!row || col === 0) { row = document.createElement('div'); row.className = 'week-row'; block.appendChild(row); col = 0; }
+
+    const key = getKey(cur);
+    const data = schedule[key];
+    const cell = document.createElement('div');
+    cell.className = 'day';
+    if (data) {
+      const c = COLORS[data.subj] || COLORS['기출/모의'];
+      cell.style.background = c.bg;
+      cell.style.borderColor = c.border.replace('var(','').replace(')','').trim();
+      cell.style.setProperty('border-color', c.border);
+      if (data.subj === '시험일') cell.classList.add('exam');
+      if (getKey(cur) === getKey(today)) cell.classList.add('today');
+      const shortText = data.todo.length > 20 ? data.todo.substring(0,20)+'…' : data.todo;
+      cell.innerHTML = `
+        <div class="day-num">${cur.getDate()}</div>
+        <div class="day-tag" style="background:${c.border};color:${c.bg}">${data.subj}</div>
+        <div class="day-text">${shortText}</div>
+      `;
+      if (doneSet.has(key)) cell.classList.add('done');
+      cellMap[key] = cell;
+      const d = new Date(cur);
+      cell.addEventListener('click', () => openModal(d, data));
+    } else {
+      cell.innerHTML = `<div class="day-num" style="color:#bbb">${cur.getDate()}</div>`;
+      cell.style.cursor = 'default';
+    }
+    row.appendChild(cell);
+    col++; if (col === 7) col = 0;
+    cur = new Date(cur.getTime() + 86400000);
+  }
+  if (col > 0 && col < 7) { for (let i = col; i < 7; i++) { const e = document.createElement('div'); e.className = 'day empty'; row.appendChild(e); } }
+  cal.appendChild(block);
+});
+
+function openModal(d, data) {
+  const wdays = ['일','월','화','수','목','금','토'];
+  const key = getKey(d);
+  currentModalKey = key;
+  document.getElementById('m-date').textContent = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${wdays[d.getDay()]})`;
+  const mSubj = document.getElementById('m-subj');
+  mSubj.textContent = data.subj;
+  const c = COLORS[data.subj] || COLORS['기출/모의'];
+  mSubj.style.color = c.text;
+  document.getElementById('m-todo').textContent = data.todo;
+  document.getElementById('m-method').textContent = data.method;
+  updateModalDoneBtn(key);
+  document.getElementById('overlay').classList.add('open');
+}
+
+// ── DONE / TODO FUNCTIONS ──
+function saveDone() { localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet])); }
+
+function toggleDone(key) {
+  if (doneSet.has(key)) doneSet.delete(key);
+  else doneSet.add(key);
+  saveDone();
+  refreshCalendarCell(key);
+  renderTodo();
+  updateDoneCount();
+}
+
+function toggleDoneFromModal() {
+  if (!currentModalKey) return;
+  toggleDone(currentModalKey);
+  updateModalDoneBtn(currentModalKey);
+}
+
+function updateModalDoneBtn(key) {
+  const btn = document.getElementById('m-done-btn');
+  const icon = document.getElementById('m-done-icon');
+  const label = document.getElementById('m-done-label');
+  const isDone = doneSet.has(key);
+  btn.classList.toggle('is-done', isDone);
+  icon.textContent = isDone ? '✓' : '○';
+  label.textContent = isDone ? '완료됨 (취소하기)' : '완료로 표시';
+}
+
+// update a single cell's done state
+function refreshCalendarCell(key) {
+  const cell = cellMap[key];
+  if (!cell) return;
+  if (doneSet.has(key)) cell.classList.add('done');
+  else cell.classList.remove('done');
+}
+
+function updateDoneCount() {
+  const keys = Object.keys(schedule);
+  const done = keys.filter(k => doneSet.has(k)).length;
+  document.getElementById('todo-count').textContent = `${done} / ${keys.length}`;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.todo-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  renderTodo();
+}
+
+function renderTodo() {
+  const list = document.getElementById('todo-list');
+  list.innerHTML = '';
+  const keys = Object.keys(schedule).sort();
+  const filtered = keys.filter(key => {
+    const isDone = doneSet.has(key);
+    if (currentTab === 'upcoming') return !isDone;
+    if (currentTab === 'done') return isDone;
+    return true;
+  });
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="todo-empty">${currentTab === 'done' ? '아직 완료한 항목이 없어요' : '모두 완료했어요! 🎉'}</div>`;
+    return;
+  }
+  filtered.forEach(key => {
+    const data = schedule[key];
+    const isDone = doneSet.has(key);
+    const c = COLORS[data.subj] || COLORS['기출/모의'];
+    const [y,m,d] = key.split('-');
+    const dateStr = `${parseInt(m)}월 ${parseInt(d)}일`;
+
+    const item = document.createElement('div');
+    item.className = 'todo-item' + (isDone ? ' checked' : '');
+    item.innerHTML = `
+      <div class="todo-checkbox">${isDone ? '✓' : ''}</div>
+      <div class="todo-item-body">
+        <div class="todo-item-date">${dateStr}
+          <span class="todo-item-subj" style="background:${c.border};color:${c.bg}">${data.subj}</span>
+        </div>
+        <div class="todo-item-text">${data.todo}</div>
+      </div>
+    `;
+    item.addEventListener('click', () => { toggleDone(key); });
+    list.appendChild(item);
+  });
+}
+
+// ── TODO PANEL COLLAPSE ──
+let todoPanelOpen = false;
+function toggleTodoPanel() {
+  todoPanelOpen = !todoPanelOpen;
+  const col = document.getElementById('todo-collapsible');
+  const chev = document.getElementById('todo-chevron');
+  col.style.display = todoPanelOpen ? 'block' : 'none';
+  chev.style.transform = todoPanelOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+}
+// init collapsed
+document.getElementById('todo-collapsible').style.display = 'none';
+document.getElementById('todo-chevron').style.transform = 'rotate(180deg)';
+
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+function handleOverlayClick(e){ if(e.target === document.getElementById('overlay')) closeModal(); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// init todo
+updateDoneCount();
+renderTodo();
+
+// ── PWA: inline Service Worker ──
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'zaraseok-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(
+        caches.open(CACHE).then(c => c.addAll([self.location.pathname]))
+      );
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys =>
+        Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      ));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match(e.request)))
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+// ── PWA: iOS 홈화면 추가 안내 배너 ──
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = ('standalone' in navigator && navigator.standalone);
+const bannerShown = localStorage.getItem('pwa_banner_shown');
+if (isIOS && !isStandalone && !bannerShown) {
+  const banner = document.createElement('div');
+  banner.style.cssText = `
+    position:fixed; bottom:0; left:0; right:0;
+    background:#fff; border-top:1px solid rgba(0,0,0,0.12);
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    display:flex; align-items:flex-start; gap:12px;
+    z-index:999; box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+    font-family:'Noto Sans KR',sans-serif;
+  `;
+  banner.innerHTML = `
+    <div style="font-size:28px;line-height:1">📋</div>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:3px">홈 화면에 앱으로 추가하기</div>
+      <div style="font-size:12px;color:#666;line-height:1.5">
+        Safari 하단의 <strong>공유 버튼(□↑)</strong>을 누른 뒤<br>
+        <strong>"홈 화면에 추가"</strong>를 선택하세요.
+      </div>
+    </div>
+    <div id="pwa-close" style="font-size:18px;color:#aaa;padding:2px 4px;cursor:pointer;line-height:1">✕</div>
+  `;
+  document.body.appendChild(banner);
+  document.getElementById('pwa-close').addEventListener('click', () => {
+    banner.remove();
+    localStorage.setItem('pwa_banner_shown', '1');
+  });
+}
+</script>
+</body>
+</html>
